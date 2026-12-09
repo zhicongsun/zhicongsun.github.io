@@ -30,12 +30,14 @@ jobs:
           python3 - <<'EOF'
           import json, os
           exts = ('.jpg', '.jpeg', '.png', '.webp')
-          disk = {f for f in os.listdir('gallery') if f.lower().endswith(exts)}
+          disk = {f for f in os.listdir('gallery') if os.path.isfile(os.path.join('gallery', f)) and f.lower().endswith(exts)}
           manifest = set(json.loads(open('gallery/manifest.json').read()))
-          synced = (disk == manifest)
+          dims = set(json.loads(open('gallery/dimensions.json').read()).keys()) if os.path.exists('gallery/dimensions.json') else set()
+          thumbs = set(os.listdir('gallery/thumbs')) if os.path.isdir('gallery/thumbs') else set()
+          synced = (disk == manifest) and (disk <= dims) and (disk <= thumbs)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
               fh.write(f"synced={'true' if synced else 'false'}\n")
-          print(f"Gallery manifest synced={synced} ({len(disk)} files)")
+          print(f"Gallery manifest/dimensions/thumbs synced={synced} ({len(disk)} files)")
           EOF
 
       - name: Refresh gallery manifest if out of sync
@@ -44,11 +46,11 @@ jobs:
           pip install pillow --quiet
           python3 - <<'EOF'
           import os, json, colorsys
-          from PIL import Image
+          from PIL import Image, ImageOps
 
           def sort_key(filepath):
               try:
-                  img = Image.open(filepath).convert('RGB').resize((50, 50))
+                  img = ImageOps.exif_transpose(Image.open(filepath)).convert('RGB').resize((50, 50))
                   pixels = list(img.getdata())
                   n = len(pixels)
                   r = sum(p[0] for p in pixels) / n / 255.0
@@ -62,12 +64,29 @@ jobs:
           pinned = json.loads(open('gallery/pinned.json').read()) if os.path.exists('gallery/pinned.json') else []
           pinned_lower = {p.lower() for p in pinned}
           exts = ('.jpg', '.jpeg', '.png', '.webp')
-          all_files = [f for f in os.listdir('gallery') if f.lower().endswith(exts)]
+          all_files = sorted(f for f in os.listdir('gallery') if os.path.isfile(os.path.join('gallery', f)) and f.lower().endswith(exts))
           rest = [f for f in all_files if f.lower() not in pinned_lower]
           rest.sort(key=lambda f: sort_key(os.path.join('gallery', f)))
           existing_pinned = [p for p in pinned if p in all_files]
           files = existing_pinned + rest
           open('gallery/manifest.json', 'w').write(json.dumps(files, indent=2) + '\n')
+
+          os.makedirs('gallery/thumbs', exist_ok=True)
+          disk_set = set(all_files)
+          for tf in os.listdir('gallery/thumbs'):
+              if tf not in disk_set:
+                  os.remove(os.path.join('gallery/thumbs', tf))
+
+          dims = {}
+          for f in all_files:
+              src = os.path.join('gallery', f)
+              with Image.open(src) as raw:
+                  im = ImageOps.exif_transpose(raw).convert('RGB')
+                  dims[f] = [im.width, im.height]
+                  tpath = os.path.join('gallery/thumbs', f)
+                  if not os.path.exists(tpath):
+                      ImageOps.fit(im, (90, 120), method=Image.Resampling.LANCZOS).save(tpath, format='JPEG', quality=80, optimize=True)
+          open('gallery/dimensions.json', 'w').write(json.dumps(dims, indent=2) + '\n')
           EOF
 
       - name: Setup Pages

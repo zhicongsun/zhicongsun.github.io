@@ -8,152 +8,328 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html, body {
-    background: #000;
-    color: #e5e5e5;
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    min-height: 100vh;
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --ink: #e5e5e5;
+    --muted: rgba(255, 255, 255, 0.44);
+    --hairline: rgba(255, 255, 255, 0.08);
   }
 
-  /* Nav */
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky translucent navigation */
   nav {
     position: fixed;
     top: 0; left: 0; right: 0;
     z-index: 50;
-    padding: 20px 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 100%);
-    pointer-events: none;
+    height: 56px;
+    background: rgba(10, 10, 10, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
-  nav span {
-    font-size: 13px;
-    letter-spacing: .12em;
+  .nav-inner {
+    max-width: 1360px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-home {
+    font-size: 12px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255,255,255,.75);
-    font-weight: 400;
+    color: rgba(255, 255, 255, 0.76);
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+  .nav-home:hover { color: #ffffff; }
+  .nav-meta {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  /* Pinned grid — row-major (left→right, then next row) */
-  #pinned-grid {
+  /* Main editorial container */
+  main {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 84px 36px 56px;
+  }
+
+  /* Featured 5-photo opening spread (exact rectangle alignment) */
+  #pinned-spread {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3px;
-    padding: 3px 3px 0 3px;
+    grid-template-columns: 2.025fr 1fr 1fr;
+    gap: 14px;
   }
-  @media (max-width: 640px) {
-    #pinned-grid { grid-template-columns: repeat(2, 1fr); }
+  #pinned-spread .photo-item:first-child {
+    grid-row: 1 / span 2;
+    height: 100%;
   }
-  #pinned-grid .photo-item {
-    margin-bottom: 0;
+  #pinned-spread .photo-item:not(:first-child) {
     aspect-ratio: 2 / 3;
   }
-  #pinned-grid .photo-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+
+  /* Editorial divider */
+  .archive-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 44px 0 30px;
+  }
+  .archive-divider::before,
+  .archive-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--hairline);
+  }
+  .archive-divider span {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
-  /* Masonry grid — column-major */
-  #gallery-grid {
-    columns: 3;
-    column-gap: 3px;
-    padding: 3px;
+  /* True row-major shortest-column masonry */
+  #masonry-grid {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
   }
-  @media (max-width: 640px) {
-    #gallery-grid { columns: 2; }
-  }
-  #gallery-grid .photo-item {
-    break-inside: avoid;
-    margin-bottom: 3px;
+  .masonry-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
-  /* Shared photo-item styles */
+  /* Shared matte photo card */
   .photo-item {
-    overflow: hidden;
-    cursor: pointer;
     position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--surface);
+    border-radius: 2px;
   }
   .photo-item img {
     width: 100%;
+    height: 100%;
     display: block;
+    object-fit: cover;
     opacity: 0;
-    transition: opacity .6s ease, transform .4s ease;
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-user-drag: none;
     user-select: none;
     pointer-events: none;
   }
   .photo-item img.loaded { opacity: 1; }
-  .photo-item:hover img { transform: scale(1.02); }
+  .photo-item:hover img { transform: scale(1.018); }
 
-  /* Lightbox */
+  .card-wm {
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.48);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .photo-item:hover .card-wm { opacity: 1; }
+
+  /* Signature footer */
+  .signature {
+    text-align: center;
+    padding: 56px 0 32px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.22);
+  }
+
+  /* Lightbox + bottom filmstrip */
   #lightbox {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 100;
-    background: rgba(0,0,0,.96);
+    background: rgba(6, 6, 6, 0.96);
+    backdrop-filter: blur(8px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px 16px;
+  }
+  #lightbox.open { display: flex; }
+
+  .lb-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+  }
+  #lb-counter {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.48);
+    font-variant-numeric: tabular-nums;
+  }
+  #lb-close {
+    font-size: 26px;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.62);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color 0.15s ease;
+  }
+  #lb-close:hover { color: #ffffff; }
+
+  .lb-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
     align-items: center;
     justify-content: center;
   }
-  #lightbox.open { display: flex; }
-  #lightbox img {
-    max-width: 92vw;
-    max-height: 92vh;
+  .lb-frame {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 88vw;
+    max-height: calc(100vh - 148px);
+  }
+  #lb-img {
+    max-width: 88vw;
+    max-height: calc(100vh - 148px);
+    display: block;
     object-fit: contain;
     opacity: 0;
-    transition: opacity .25s ease;
+    transition: opacity 0.22s ease;
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
   }
-  #lightbox img.ready { opacity: 1; }
-
-  #lb-close {
-    position: fixed;
-    top: 20px; right: 24px;
-    font-size: 22px;
-    color: rgba(255,255,255,.6);
-    cursor: pointer;
-    background: none;
-    border: none;
-    line-height: 1;
-    transition: color .15s;
+  #lb-img.ready { opacity: 1; }
+  .lb-wm {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.34);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    user-select: none;
   }
-  #lb-close:hover { color: #fff; }
 
   #lb-prev, #lb-next {
     position: fixed;
-    top: 50%;
+    top: 46%;
     transform: translateY(-50%);
-    font-size: 22px;
-    color: rgba(255,255,255,.4);
-    cursor: pointer;
+    font-size: 28px;
+    color: rgba(255, 255, 255, 0.38);
     background: none;
     border: none;
-    padding: 16px;
-    transition: color .15s;
+    padding: 18px 16px;
+    cursor: pointer;
+    z-index: 3;
+    transition: color 0.15s ease;
   }
-  #lb-prev:hover, #lb-next:hover { color: #fff; }
-  #lb-prev { left: 8px; }
-  #lb-next { right: 8px; }
+  #lb-prev:hover, #lb-next:hover { color: #ffffff; }
+  #lb-prev { left: 10px; }
+  #lb-next { right: 10px; }
 
-  #lb-counter {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    letter-spacing: .1em;
-    color: rgba(255,255,255,.35);
+  /* Filmstrip bar */
+  #lb-strip {
+    width: 100%;
+    max-width: 1120px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 4px;
+    scrollbar-width: none;
+  }
+  #lb-strip::-webkit-scrollbar { display: none; }
+  .strip-thumb {
+    flex: 0 0 36px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    background: var(--surface);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.36;
+    transition: opacity 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+  .strip-thumb:hover { opacity: 0.72; }
+  .strip-thumb.active {
+    opacity: 1;
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-1px);
+  }
+  .strip-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    user-select: none;
   }
 
-  /* Signature */
-  .signature {
-    text-align: center;
-    padding: 32px 0 24px;
-    font-size: 11px;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    color: rgba(255,255,255,.18);
+  /* Responsive adjustments */
+  @media (max-width: 900px) {
+    .nav-inner { padding: 0 22px; }
+    main { padding: 78px 22px 48px; }
+    #masonry-grid, .masonry-col { gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    #pinned-spread {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    #pinned-spread .photo-item:first-child {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      height: auto;
+      aspect-ratio: 2 / 3;
+    }
+  }
+  @media (max-width: 640px) {
+    .nav-inner { padding: 0 16px; }
+    main { padding: 72px 16px 40px; }
+    #masonry-grid, .masonry-col { gap: 10px; }
+    .archive-divider { margin: 32px 0 22px; }
+    .lb-frame, #lb-img {
+      max-width: 94vw;
+      max-height: calc(100vh - 140px);
+    }
+    #lb-prev, #lb-next { padding: 12px 8px; font-size: 24px; }
   }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="aad048f5-3fca-4b7e-951e-85947610839e"></script>
@@ -161,159 +337,226 @@
 <body>
 
 <nav>
-  <span>zhicong sun</span>
-  <span>gallery</span>
+  <div class="nav-inner">
+    <a href="./" class="nav-home">← zhicong sun</a>
+    <span class="nav-meta" id="nav-count">gallery</span>
+  </div>
 </nav>
 
-<!-- Pinned photos: row-major grid -->
-<div id="pinned-grid"></div>
+<main>
+  <section id="pinned-spread" aria-label="Featured photographs"></section>
+  <div class="archive-divider" id="archive-divider" hidden><span>Archive</span></div>
+  <section id="masonry-grid" aria-label="Photograph archive"></section>
+  <footer class="signature">© zhicong sun</footer>
+</main>
 
-<!-- Rest: masonry columns -->
-<div id="gallery-grid"></div>
-
-<div class="signature">© zhicong sun</div>
-
-<!-- Lightbox -->
-<div id="lightbox">
-  <button id="lb-close">&#215;</button>
-  <button id="lb-prev">&#8249;</button>
-  <img id="lb-img" src="" alt="" />
-  <button id="lb-next">&#8250;</button>
-  <div id="lb-counter"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer">
+  <div class="lb-top">
+    <div id="lb-counter"></div>
+    <button id="lb-close" aria-label="Close viewer">&#215;</button>
+  </div>
+  <div class="lb-stage">
+    <button id="lb-prev" aria-label="Previous photograph">&#8249;</button>
+    <div class="lb-frame">
+      <img id="lb-img" src="" alt="" />
+      <span class="lb-wm">© zhicong sun</span>
+    </div>
+    <button id="lb-next" aria-label="Next photograph">&#8250;</button>
+  </div>
+  <div id="lb-strip" aria-label="Filmstrip navigation"></div>
 </div>
 
 <script>
-  // Disable right-click
-  ['pinned-grid','gallery-grid','lightbox'].forEach(id =>
-    document.getElementById(id).addEventListener('contextmenu', e => e.preventDefault())
-  );
+  ['pinned-spread', 'masonry-grid', 'lightbox'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('contextmenu', e => e.preventDefault());
+  });
 
-  // --- Load pinned list + full manifest ---
-  async function loadData() {
-    let pinnedNames = [];
-    try {
-      const res = await fetch('gallery/pinned.json');
-      if (res.ok) pinnedNames = await res.json();
-    } catch (_) {}
+  const pinnedSpread = document.getElementById('pinned-spread');
+  const archiveDivider = document.getElementById('archive-divider');
+  const masonryGrid = document.getElementById('masonry-grid');
+  const navCount = document.getElementById('nav-count');
 
-    let allFiles = [];
+  let orderedFiles = [];
+  let dimsMap = {};
+  let archiveItems = [];
+  let currentCols = 0;
+
+  async function fetchJson(url, fallback) {
     try {
-      const res = await fetch('gallery/manifest.json');
-      if (!res.ok) throw new Error();
-      allFiles = await res.json();
+      const res = await fetch(url);
+      return res.ok ? await res.json() : fallback;
     } catch (_) {
-      try {
-        const res = await fetch('https://api.github.com/repos/zhicongsun/zhicongsun.github.io/contents/gallery');
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        allFiles = data
-          .filter(f => f.type === 'file' && /\.(jpg|jpeg|png|webp)$/i.test(f.name))
-          .map(f => f.name).sort();
-      } catch (_) {}
+      return fallback;
+    }
+  }
+
+  function createCard(name, index, eager, aspectRatio) {
+    const item = document.createElement('div');
+    item.className = 'photo-item';
+    if (aspectRatio) item.style.aspectRatio = aspectRatio;
+
+    const img = document.createElement('img');
+    img.alt = '';
+    img.loading = eager ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+    img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+    img.src = 'gallery/' + name;
+    if (img.complete) img.classList.add('loaded');
+
+    const wm = document.createElement('span');
+    wm.className = 'card-wm';
+    wm.textContent = '© zhicong sun';
+
+    item.appendChild(img);
+    item.appendChild(wm);
+    item.addEventListener('click', () => openLightbox(index));
+    return item;
+  }
+
+  function layoutMasonry(force) {
+    const cols = window.innerWidth <= 900 ? 2 : 3;
+    if (!force && cols === currentCols) return;
+    currentCols = cols;
+    masonryGrid.innerHTML = '';
+
+    const colEls = [];
+    const colHeights = new Array(cols).fill(0);
+    for (let c = 0; c < cols; c++) {
+      const col = document.createElement('div');
+      col.className = 'masonry-col';
+      masonryGrid.appendChild(col);
+      colEls.push(col);
+    }
+
+    archiveItems.forEach(({ name, el }) => {
+      let minIdx = 0;
+      for (let c = 1; c < cols; c++) {
+        if (colHeights[c] < colHeights[minIdx]) minIdx = c;
+      }
+      colEls[minIdx].appendChild(el);
+      const d = dimsMap[name];
+      const ratio = (d && d[0] > 0 && d[1] > 0) ? (d[1] / d[0]) : 1.33;
+      colHeights[minIdx] += ratio + 0.03;
+    });
+  }
+
+  async function initGallery() {
+    const [pinnedNames, manifestFiles, dims] = await Promise.all([
+      fetchJson('gallery/pinned.json', []),
+      fetchJson('gallery/manifest.json', []),
+      fetchJson('gallery/dimensions.json', {})
+    ]);
+    dimsMap = dims || {};
+
+    let allFiles = Array.isArray(manifestFiles) ? manifestFiles : [];
+    if (!allFiles.length) {
+      const apiData = await fetchJson('https://api.github.com/repos/zhicongsun/zhicongsun.github.io/contents/gallery', []);
+      allFiles = apiData
+        .filter(f => f.type === 'file' && /\.(jpg|jpeg|png|webp)$/i.test(f.name))
+        .map(f => f.name)
+        .sort();
     }
 
     const pinnedSet = new Set(pinnedNames.map(p => p.toLowerCase()));
-    return {
-      pinned: allFiles.filter(f => pinnedSet.has(f.toLowerCase())),
-      rest:   allFiles.filter(f => !pinnedSet.has(f.toLowerCase()))
-    };
-  }
+    const pinned = allFiles.filter(f => pinnedSet.has(f.toLowerCase()));
+    const rest = allFiles.filter(f => !pinnedSet.has(f.toLowerCase()));
+    orderedFiles = pinned.concat(rest);
 
-  // --- Watermark ---
-  function renderWithWatermark(img) {
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const size = Math.round(img.naturalWidth * 0.032);
-    ctx.font = `300 ${size}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
-    const padding = Math.round(img.naturalWidth * 0.03);
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.shadowColor = 'rgba(0,0,0,0.3)';
-    ctx.shadowBlur = 3;
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    ctx.fillText('© zhicong sun', img.naturalWidth - padding, img.naturalHeight - padding);
-    return canvas.toDataURL('image/jpeg', 0.92);
-  }
+    if (navCount && orderedFiles.length) {
+      navCount.textContent = 'gallery · ' + orderedFiles.length + ' frames';
+    }
 
-  // --- Shared state ---
-  const renderedUrls = [];
-  const pinnedGrid = document.getElementById('pinned-grid');
-  const galleryGrid = document.getElementById('gallery-grid');
-
-  function createItem(name, index) {
-    return new Promise(resolve => {
-      const item = document.createElement('div');
-      item.className = 'photo-item';
-      item.dataset.index = index;
-
-      const img = document.createElement('img');
-      img.alt = '';
-
-      const finish = () => {
-        try {
-          renderedUrls[index] = renderWithWatermark(img);
-          img.src = renderedUrls[index];
-        } catch (_) {
-          renderedUrls[index] = img.src;
-        }
-        img.classList.add('loaded');
-        item.appendChild(img);
-        item.addEventListener('click', () => openLightbox(index));
-        resolve(item);
-      };
-
-      img.addEventListener('load', finish, { once: true });
-      img.addEventListener('error', () => {
-        renderedUrls[index] = img.src;
-        img.classList.add('loaded');
-        item.appendChild(img);
-        item.addEventListener('click', () => openLightbox(index));
-        resolve(item);
-      }, { once: true });
-      img.src = 'gallery/' + name;
-    });
-  }
-
-  async function renderPhotos({ pinned, rest }) {
-    // Pad pinned to fill complete rows (3 cols desktop / 2 cols mobile → lcm=6, simpler: next multiple of 3)
-    const COLS = 3;
-    const rem = pinned.length % COLS;
-    const padding = rem === 0 ? 0 : COLS - rem;
-    const paddedPinned = pinned.concat(rest.slice(0, padding));
-    const trimmedRest = rest.slice(padding);
-    const pinnedCount = paddedPinned.length;
-
-    const pinnedPromise = Promise.all(paddedPinned.map((name, i) => createItem(name, i)));
-
-    // Kick off rest loading in background; insert each item as it resolves
-    trimmedRest.forEach((name, i) => {
-      createItem(name, pinnedCount + i).then(item => galleryGrid.appendChild(item));
+    pinned.forEach((name, i) => {
+      pinnedSpread.appendChild(createCard(name, i, true, null));
     });
 
-    const pinnedItems = await pinnedPromise;
-    pinnedItems.forEach(item => pinnedGrid.appendChild(item));
+    if (rest.length) archiveDivider.hidden = false;
+    archiveItems = rest.map((name, i) => {
+      const d = dimsMap[name];
+      const ar = (d && d[0] > 0 && d[1] > 0) ? (d[0] + ' / ' + d[1]) : '3 / 4';
+      return { name, el: createCard(name, pinned.length + i, false, ar) };
+    });
+
+    layoutMasonry(true);
   }
 
-  loadData().then(renderPhotos);
+  initGallery();
 
-  // --- Lightbox ---
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => layoutMasonry(false), 120);
+  });
+
+  // Lightbox & filmstrip
   let current = 0;
+  let stripReady = false;
+  const stripButtons = [];
   const lb = document.getElementById('lightbox');
   const lbImg = document.getElementById('lb-img');
   const lbCounter = document.getElementById('lb-counter');
+  const lbStrip = document.getElementById('lb-strip');
+
+  function ensureFilmstrip() {
+    if (stripReady || !orderedFiles.length) return;
+    stripReady = true;
+    orderedFiles.forEach((name, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'strip-thumb';
+      btn.setAttribute('aria-label', 'View photograph ' + (idx + 1));
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = 'gallery/' + name;
+      };
+      img.src = 'gallery/thumbs/' + name;
+      btn.appendChild(img);
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        showPhoto(idx);
+      });
+      lbStrip.appendChild(btn);
+      stripButtons.push(btn);
+    });
+  }
+
+  function preloadAdjacent(idx) {
+    if (!orderedFiles.length) return;
+    [-1, 1].forEach(delta => {
+      const adj = (idx + delta + orderedFiles.length) % orderedFiles.length;
+      const pre = new Image();
+      pre.src = 'gallery/' + orderedFiles[adj];
+    });
+  }
+
+  function showPhoto(index) {
+    if (!orderedFiles.length) return;
+    current = (index + orderedFiles.length) % orderedFiles.length;
+    lbImg.classList.remove('ready');
+    const targetSrc = 'gallery/' + orderedFiles[current];
+    lbImg.onload = () => lbImg.classList.add('ready');
+    lbImg.src = targetSrc;
+    if (lbImg.complete) lbImg.classList.add('ready');
+    lbCounter.textContent = (current + 1) + ' / ' + orderedFiles.length;
+
+    stripButtons.forEach((btn, idx) => {
+      const active = idx === current;
+      btn.classList.toggle('active', active);
+      if (active) btn.scrollIntoView({ inline: 'center', behavior: 'smooth', block: 'nearest' });
+    });
+    preloadAdjacent(current);
+  }
 
   function openLightbox(index) {
-    current = index;
-    lbImg.classList.remove('ready');
-    lbImg.src = renderedUrls[current] || '';
-    lbCounter.textContent = (current + 1) + ' / ' + renderedUrls.length;
+    ensureFilmstrip();
     lb.classList.add('open');
     document.body.style.overflow = 'hidden';
-    lbImg.onload = () => lbImg.classList.add('ready');
-    if (lbImg.complete) lbImg.classList.add('ready');
+    showPhoto(index);
   }
 
   function closeLightbox() {
@@ -321,26 +564,19 @@
     document.body.style.overflow = '';
   }
 
-  function navigate(dir) {
-    current = (current + dir + renderedUrls.length) % renderedUrls.length;
-    lbImg.classList.remove('ready');
-    lbImg.src = renderedUrls[current];
-    lbCounter.textContent = (current + 1) + ' / ' + renderedUrls.length;
-    lbImg.onload = () => lbImg.classList.add('ready');
-  }
-
   document.getElementById('lb-close').addEventListener('click', closeLightbox);
-  document.getElementById('lb-prev').addEventListener('click', e => { e.stopPropagation(); navigate(-1); });
-  document.getElementById('lb-next').addEventListener('click', e => { e.stopPropagation(); navigate(1); });
-  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  document.getElementById('lb-prev').addEventListener('click', e => { e.stopPropagation(); showPhoto(current - 1); });
+  document.getElementById('lb-next').addEventListener('click', e => { e.stopPropagation(); showPhoto(current + 1); });
+  lb.addEventListener('click', e => {
+    if (e.target === lb || e.target.classList.contains('lb-stage')) closeLightbox();
+  });
   document.addEventListener('keydown', e => {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') navigate(-1);
-    if (e.key === 'ArrowRight') navigate(1);
+    if (e.key === 'ArrowLeft') showPhoto(current - 1);
+    if (e.key === 'ArrowRight') showPhoto(current + 1);
   });
 
-  // Touch swipe
   let touchStartX = 0, touchStartY = 0;
   lb.addEventListener('touchstart', e => {
     touchStartX = e.touches[0].clientX;
@@ -350,7 +586,7 @@
     const dx = e.changedTouches[0].clientX - touchStartX;
     const dy = e.changedTouches[0].clientY - touchStartY;
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
-      navigate(dx < 0 ? 1 : -1);
+      showPhoto(current + (dx < 0 ? 1 : -1));
     } else if (dy > 60 && Math.abs(dx) < 60) {
       closeLightbox();
     }
