@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0b1220" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Diagonal quadrotor X-arms -->
+  <line x1="18" y1="14" x2="46" y2="34" stroke="#e2e8f0" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="46" y1="14" x2="18" y2="34" stroke="#e2e8f0" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Four rotor guard rings -->
+  <circle cx="18" cy="14" r="6.2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.8"/>
+  <circle cx="46" cy="14" r="6.2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.8"/>
+  <circle cx="18" cy="34" r="6.2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.8"/>
+  <circle cx="46" cy="34" r="6.2" fill="#0f172a" stroke="#38bdf8" stroke-width="2.8"/>
+  <!-- Central cognitive hub -->
+  <circle cx="32" cy="24" r="5.0" fill="#38bdf8" stroke="#0b1220" stroke-width="1.4"/>
+  <circle cx="32" cy="24" r="2.0" fill="#f8fafc"/>
+  <!-- Protective containment arc -->
+  <path d="M17 43 Q32 37 47 43" fill="none" stroke="#2dd4bf" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- Wildfire emblem below containment shield -->
+  <path d="M32 43 C34.8 47.4 39.2 49.4 39.2 53.5 A7.2 7.2 0 1 1 24.8 53.5 C24.8 50.6 26.6 48.9 28.0 47.2 C28.5 49.3 29.8 50.4 31.1 50.2 C29.9 47.2 30.4 44.8 32 43 Z" fill="#f97316"/>
+  <circle cx="32" cy="54.0" r="2.7" fill="#fed7aa"/>
+</svg>

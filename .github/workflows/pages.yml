@@ -1,0 +1,88 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check gallery manifest sync
+        id: check_gallery
+        run: |
+          python3 - <<'EOF'
+          import json, os
+          exts = ('.jpg', '.jpeg', '.png', '.webp')
+          disk = {f for f in os.listdir('gallery') if f.lower().endswith(exts)}
+          manifest = set(json.loads(open('gallery/manifest.json').read()))
+          synced = (disk == manifest)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
+              fh.write(f"synced={'true' if synced else 'false'}\n")
+          print(f"Gallery manifest synced={synced} ({len(disk)} files)")
+          EOF
+
+      - name: Refresh gallery manifest if out of sync
+        if: steps.check_gallery.outputs.synced != 'true'
+        run: |
+          pip install pillow --quiet
+          python3 - <<'EOF'
+          import os, json, colorsys
+          from PIL import Image
+
+          def sort_key(filepath):
+              try:
+                  img = Image.open(filepath).convert('RGB').resize((50, 50))
+                  pixels = list(img.getdata())
+                  n = len(pixels)
+                  r = sum(p[0] for p in pixels) / n / 255.0
+                  g = sum(p[1] for p in pixels) / n / 255.0
+                  b = sum(p[2] for p in pixels) / n / 255.0
+                  h, s, v = colorsys.rgb_to_hsv(r, g, b)
+                  return ((0.67 - h) % 1.0, v)
+              except Exception:
+                  return (0.5, 0.5)
+
+          pinned = json.loads(open('gallery/pinned.json').read()) if os.path.exists('gallery/pinned.json') else []
+          pinned_lower = {p.lower() for p in pinned}
+          exts = ('.jpg', '.jpeg', '.png', '.webp')
+          all_files = [f for f in os.listdir('gallery') if f.lower().endswith(exts)]
+          rest = [f for f in all_files if f.lower() not in pinned_lower]
+          rest.sort(key=lambda f: sort_key(os.path.join('gallery', f)))
+          existing_pinned = [p for p in pinned if p in all_files]
+          files = existing_pinned + rest
+          open('gallery/manifest.json', 'w').write(json.dumps(files, indent=2) + '\n')
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Clean non-public workspace metadata
+        run: rm -rf .claude
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 1200000

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="An LLM reads the wind and the infrastructure, then bounds the scheduler's utility. Multi-UAV wildfire suppression with +51.1% critical fire coverage (IEEE T-ASE).">
+  <meta name="keywords" content="CogScheduler, multi-UAV scheduling, wildfire, LLM agent, critical infrastructure, T-ASE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Zhicong Sun, Jacqueline Lo, Jinxing Hu">
+  <meta name="theme-color" content="#0a1020">
+  <link rel="canonical" href="https://zhicongsun.github.io/cogscheduler">
+  <link rel="icon" type="image/svg+xml" href="./projects/cogscheduler/assets/favicon.svg">
+  <link rel="alternate icon" type="image/png" sizes="64x64" href="./projects/cogscheduler/assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./projects/cogscheduler/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CogScheduler">
+  <meta property="og:title" content="CogScheduler: Agentic LLM-in-the-Loop Multi-UAV Scheduling for Wildfires">
+  <meta property="og:description" content="An LLM reads the wind and the infrastructure, then bounds the scheduler's utility. Multi-UAV wildfire suppression with +51.1% critical fire coverage (IEEE T-ASE).">
+  <meta property="og:url" content="https://zhicongsun.github.io/cogscheduler">
+  <meta property="og:image" content="https://zhicongsun.github.io/projects/cogscheduler/assets/og.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CogScheduler: Agentic LLM-in-the-Loop Multi-UAV Scheduling for Wildfires">
+  <meta name="twitter:description" content="An LLM reads the wind and the infrastructure, then bounds the scheduler's utility. Multi-UAV wildfire suppression with +51.1% critical fire coverage (IEEE T-ASE).">
+  <meta name="twitter:image" content="https://zhicongsun.github.io/projects/cogscheduler/assets/og.jpg">
+
+  <title>CogScheduler: Agentic LLM-in-the-Loop Multi-UAV Scheduling for Wildfires</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700;800&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./projects/cogscheduler/css/bulma.min.css">
+  <link rel="stylesheet" href="./projects/cogscheduler/css/index.css?v=20261209f">
+
+  <script defer src="./projects/cogscheduler/js/fontawesome.all.min.js"></script>
+  <script defer src="./projects/cogscheduler/js/index.js?v=20261209e"></script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="aad048f5-3fca-4b7e-951e-85947610839e"></script>
+</head>
+<body>
+
+<section class="hero-dark">
+  <div class="container is-max-desktop has-text-centered">
+    <span class="eyebrow">IEEE T-ASE &nbsp;·&nbsp; Wildfire UAV Scheduling</span>
+    <h1 class="title is-1 publication-title">CogScheduler</h1>
+    <p class="hero-subtitle">Agentic LLM-in-the-Loop Multi-UAV Scheduling for Critical Infrastructure Protection in Wildfires</p>
+    <p class="venue">IEEE Transactions on Automation Science and Engineering</p>
+
+    <div class="is-size-5 publication-authors">
+      <span class="author-block"><a href="https://zhicongsun.github.io/">Zhicong Sun</a><sup>1,2</sup></span>
+      <span class="author-block"><a href="">Jacqueline Lo</a><sup>1*</sup></span>
+      <span class="author-block"><a href="">Jinxing Hu</a><sup>3*</sup></span>
+    </div>
+    <div class="affil">
+      <span class="author-block"><sup>1</sup>Hong Kong Polytechnic University</span>
+      <span class="author-block"><sup>2</sup>DISC Lab, Nanyang Technological University</span>
+      <span class="author-block"><sup>3</sup>Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences</span>
+    </div>
+    <div class="corr">* Corresponding Authors</div>
+
+    <div class="publication-links">
+      <span class="link-block">
+        <span class="button is-normal is-rounded is-disabled-pill" aria-disabled="true" title="arXiv preprint coming soon">
+          <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper (coming soon)</span>
+        </span>
+      </span>
+      <span class="link-block">
+        <span class="button is-normal is-rounded is-disabled-pill" aria-disabled="true" title="Code release coming soon">
+          <span class="icon"><i class="fab fa-github"></i></span><span>Code (coming soon)</span>
+        </span>
+      </span>
+      <span class="link-block">
+        <a href="#bibtex" class="button is-normal is-rounded is-pill">
+          <span class="icon"><i class="fas fa-quote-right"></i></span><span>BibTeX</span>
+        </a>
+      </span>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage-toolbar" aria-label="Video mode switcher">
+        <span class="stage-hint"><i class="fas fa-sliders-h" aria-hidden="true"></i> Interactive walkthrough · Click any chapter to jump</span>
+        <div class="mode-switch" role="tablist" aria-label="Select video view">
+          <button type="button" class="mode-btn is-active" data-mode="full" role="tab" aria-selected="true">
+            Full 3-Act Film · 66s
+          </button>
+          <button type="button" class="mode-btn" data-mode="core" role="tab" aria-selected="false">
+            Core PTAR Loop · 26s
+          </button>
+        </div>
+      </div>
+
+      <div class="chapter-pills" id="chapter-pills" role="navigation" aria-label="Video chapters"></div>
+
+      <div class="publication-video video-stage-frame" id="video-stage-frame">
+        <video id="hero-video"
+               src="./projects/cogscheduler/assets/videos/CogScheduler-event-replay-en.mp4"
+               poster="./projects/cogscheduler/assets/videos/hero-poster.jpg"
+               muted autoplay loop playsinline preload="metadata"
+               aria-label="Comparison of Numerical Scheduler, Open-loop LLM Planner, and CogScheduler on a two-fire WUI scenario."></video>
+        <div class="video-hud">
+          <div class="scrubber-track" id="scrubber-track" role="slider" aria-label="Seek video timeline" tabindex="0" aria-valuemin="0" aria-valuemax="66" aria-valuenow="0">
+            <div class="scrubber-fill" id="scrubber-fill"></div>
+          </div>
+          <div class="hud-row">
+            <span class="hud-time" id="hud-time">00:00 / 01:06</span>
+            <div class="hud-actions">
+              <button type="button" id="hero-replay" class="hero-btn" aria-label="Replay video"><i class="fas fa-redo"></i></button>
+              <button type="button" id="hero-toggle" class="hero-btn" aria-label="Pause video"><i class="fas fa-pause"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-caption" id="hero-caption">
+        Conceptual walkthrough of the three scheduling paradigms on a two-fire WUI scenario, followed by logged 100-step benchmark outcomes from the matched ablation study.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <div class="tldr">
+          <span class="tldr-tag">TL;DR</span>
+          <p>
+            Numerical UAV schedulers cannot read wildfire semantics.
+            <b>CogScheduler</b> closes the loop with an LLM agent whose output becomes
+            <b>bounded utility modulation</b>, not motion commands, and improves critical
+            fire coverage and containment across 14 LLM backbones.
+          </p>
+        </div>
+        <h2 class="title is-3 section-title">Abstract</h2>
+        <br>
+        <div class="content has-text-justified abstract-text">
+          <p>
+            Multi-UAV wildfire suppression at the wildland-urban interface demands
+            context-aware protection of critical infrastructure under dynamic, multi-front
+            threats. Optimization-driven and learning-based schedulers rely on numerical
+            objectives and cannot interpret wildfire-event semantics, a limitation we
+            term <em>cognitive rigidity</em>. Current LLM-augmented UAV systems, while
+            capable of semantic reasoning, are mostly open-loop and lack structured
+            interfaces between reasoning and execution. We propose CogScheduler, a
+            neuro-symbolic framework coupling an LLM-in-the-loop agent and a mathematical
+            scheduler within a closed-loop Perceive–Think–Act–Reflect cycle. Upon
+            cognitive triggers, a commander UAV encodes fleet observations of emergent
+            wildfire events and infrastructure relations into a Semantic-Topo-Metric
+            Representation (STMR). Using STMR, the LLM prioritizes an event and selects
+            UAVs for assignment. Its outputs are converted into bounded utility
+            modulation rather than direct motion commands. The mathematical planner uses
+            the modulated utility to compute paths under kinematic and capacity
+            constraints. At each re-trigger, scene updates and short-term memory enable
+            reassessment and correction. Experiments across varying spread rates and
+            14 LLM backbones show substantial improvements in critical fire coverage
+            and critical fire containment over the baseline, with no trigger-free
+            regression. Ablations validate STMR, feedback, and bounded modulation.
+          </p>
+        </div>
+        <div class="metrics-strip" aria-label="Key experimental results">
+          <div class="metric-item">
+            <span class="metric-val">+51.1% CFCR</span>
+            <span class="metric-label">critical fire coverage at moderate spread vs. SOScheduler</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">−35.2% CFER</span>
+            <span class="metric-label">critical fire expansion at moderate spread vs. SOScheduler</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-val">10 / 14 LLMs</span>
+            <span class="metric-label">backbones hold the gain; zero regression when untriggered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 section-title">Method</h2>
+        <p class="section-lead">
+          A Cognitive Commander UAV (CC-UAV) runs an event-triggered closed loop. The language model only
+          reshapes the scheduler’s utility within guaranteed bounds; it never issues motion commands.
+        </p>
+      </div>
+    </div>
+    <br>
+
+    <div class="columns is-centered">
+      <div class="column is-12">
+        <figure class="fig-card">
+          <div class="fig-frame">
+            <img src="./projects/cogscheduler/assets/method/01_overview.png" class="method-figure zoomable-fig" alt="CogScheduler P-T-A-R framework overview">
+          </div>
+          <figcaption>
+            <b>Framework overview.</b> The Cognitive Commander UAV (CC-UAV) runs an event-triggered Perceive–Think–Act–Reflect closed loop over tactical UAVs in the WUI environment.
+            <span class="zoom-cue"><i class="fas fa-search-plus" aria-hidden="true"></i> Click any diagram to enlarge</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="stage-explorer-head">
+      <span class="stage-explorer-label">Module-Level Pipeline</span>
+      <span class="stage-explorer-sub">Select a stage below to inspect its internal dataflow</span>
+    </div>
+
+    <div class="columns is-multiline" role="tablist" aria-label="P-T-A-R pipeline stages">
+      <div class="column is-3">
+        <div class="ptar-card is-selectable is-active" role="tab" tabindex="0" aria-selected="true" data-stage="perceive">
+          <div class="ptar-head">
+            <span class="ptar-num">01</span>
+            <h4>Perceive</h4>
+          </div>
+          <p>Multi-UAV local sensing, Bayesian belief fusion, zone-urgency scoring, and STMR encoding.</p>
+        </div>
+      </div>
+      <div class="column is-3">
+        <div class="ptar-card is-selectable" role="tab" tabindex="0" aria-selected="false" data-stage="think">
+          <div class="ptar-head">
+            <span class="ptar-num">02</span>
+            <h4>Think</h4>
+          </div>
+          <p>Two-call LLM reasoning (fire prioritization &amp; subset assignment) with LTM/STM and graceful degradation.</p>
+        </div>
+      </div>
+      <div class="column is-3">
+        <div class="ptar-card is-selectable" role="tab" tabindex="0" aria-selected="false" data-stage="act">
+          <div class="ptar-head">
+            <span class="ptar-num">03</span>
+            <h4>Act</h4>
+          </div>
+          <p>Dynamic center tracking, bounded Gaussian modulation (sup u′/u ≤ C<sub>max</sub>), and DAG path planning.</p>
+        </div>
+      </div>
+      <div class="column is-3">
+        <div class="ptar-card is-selectable" role="tab" tabindex="0" aria-selected="false" data-stage="reflect">
+          <div class="ptar-head">
+            <span class="ptar-num">04</span>
+            <h4>Reflect</h4>
+          </div>
+          <p>Event-driven re-triggers, protective guards, append-only STM, and live zone-state feedback.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="columns is-centered">
+      <div class="column is-12">
+        <figure class="fig-card stage-detail-card" id="stage-detail-card">
+          <div class="stage-detail-bar">
+            <div class="stage-detail-meta">
+              <span class="stage-badge" id="stage-badge">STAGE 01 / 04</span>
+              <span class="stage-detail-title" id="stage-title">Perceive — Perception &amp; STMR Encoding</span>
+            </div>
+            <div class="stage-detail-nav">
+              <button type="button" class="stage-nav-btn" id="stage-prev" aria-label="Previous stage"><i class="fas fa-chevron-left"></i></button>
+              <button type="button" class="stage-nav-btn" id="stage-next" aria-label="Next stage"><i class="fas fa-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="fig-frame stage-fig-frame">
+            <img id="stage-detail-img" src="./projects/cogscheduler/assets/method/02_perceive.png" class="method-figure zoomable-fig" alt="Stage 1 Perceive pipeline diagram">
+          </div>
+          <figcaption id="stage-detail-caption">
+            <b>1 · Perceive.</b> Tactical UAVs report local observations to the CC-UAV for Bayesian belief fusion and infrastructure-aware zone-urgency scoring, then STMR encodes emergent fire incidents into typed Semantic, Topological, and Metric tags.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full_width">
+        <h2 class="title is-3 section-title">Results</h2>
+      </div>
+    </div>
+    <br>
+    <div class="columns is-centered">
+      <div class="column is-12">
+        <figure class="fig-card">
+          <div class="fig-frame"><img src="./projects/cogscheduler/assets/results/wui_cfcr_cfer.png" class="method-figure zoomable-fig" loading="lazy" alt="WUI CFCR and CFER results"></div>
+          <figcaption><b>WUI scenario.</b> CFCR / CFER across fast, moderate and slow spread.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-6">
+        <figure class="fig-card">
+          <div class="fig-frame"><img src="./projects/cogscheduler/assets/results/backbone_robustness.png" class="method-figure zoomable-fig" loading="lazy" alt="LLM backbone robustness"></div>
+          <figcaption><b>Backbone robustness.</b> Fourteen backbones; ten stay in the high-performing band.</figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <figure class="fig-card">
+          <div class="fig-frame"><img src="./projects/cogscheduler/assets/results/closed_loop_timeline.png" class="method-figure zoomable-fig" loading="lazy" alt="Cognitive re-trigger timeline"></div>
+          <figcaption><b>Closed loop.</b> Fire A stays selected after the larger decoy is offered.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="bibtex">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 section-title">BibTeX</h2>
+        <br>
+        <pre class="bibtex-block" id="bibtex-source">@article{sun2026cogscheduler,
+  title={CogScheduler: Agentic LLM-in-the-Loop Multi-UAV Scheduling for Critical Infrastructure Protection in Wildfires},
+  author={Sun, Zhicong and Lo, Jacqueline and Hu, Jinxing},
+  journal={IEEE Transactions on Automation Science and Engineering},
+  year={2026},
+  note={to appear}
+}</pre>
+        <br>
+        <button type="button" id="copy-bibtex" class="button is-normal is-rounded is-dark">Copy BibTeX</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            This website is licensed under a
+            <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            This webpage template is from
+            <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+            We sincerely thank <a href="https://keunhong.com/">Keunhong Park</a>
+            for developing and open-sourcing this template.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 10px; font-size: 14px;">
+      &copy; 2026 Zhicong Sun. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox-modal" id="lightbox-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Enlarged diagram viewer">
+  <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close diagram viewer">&times;</button>
+  <div class="lightbox-body">
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption"></p>
+  </div>
+</div>
+
+<script defer src="./projects/cogscheduler/js/hero.js?v=20261209f"></script>
+</body>
+</html>
