@@ -18,7 +18,7 @@
     full: {
       src: videoDir + "/CogScheduler-event-replay-en.mp4",
       duration: 66,
-      caption: 'Conceptual walkthrough of the three scheduling paradigms on a two-fire WUI scenario, followed by logged 100-step benchmark outcomes from the matched ablation study.',
+      caption: 'Conceptual walkthrough of the three scheduling paradigms on a two-fire WUI scenario.',
       chapters: [
         { title: "1 · Numerical Scheduler", sub: "Base utility chases B · Zone breached", start: 0, end: 12.0 },
         { title: "2 · Open-loop LLM", sub: "Reverts on release · A re-ignites", start: 12.0, end: 27.0 },
